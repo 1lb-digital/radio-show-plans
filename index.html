@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clever Jeff Live — Run Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#050505;
+  --surface:#121212;
+  --surface-2:#1b1b1b;
+  --line:#2e2e2e;
+  --bone:#f5f5f5;
+  --muted:#9a9a9a;
+  --gold:#c8a04a;
+  --yellow:#ffd700;
+  --red:#8B1A2A;
+  --red-lit:#e8556c;
+  --green:#007a33;
+  --green-lit:#3ddc7f;
+  --display:'Archivo Black',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--ink);color:var(--bone);font-family:var(--body);
+  font-size:17px;line-height:1.55;padding-bottom:80px;
+}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+
+/* ---------- header ---------- */
+header{
+  border-bottom:2px solid var(--gold);
+  background:linear-gradient(180deg,#0d0d0d,var(--ink));
+  padding:20px 0 0;
+}
+.brandrow{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:clamp(26px,6vw,40px);line-height:.95;letter-spacing:-.01em}
+.brand span{color:var(--gold)}
+.tagline{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.meter{margin:16px 0 0}
+.meter-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.bar{height:8px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--gold);width:0;transition:width .35s ease}
+
+/* ---------- tabs ---------- */
+nav{display:flex;gap:0;margin-top:18px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{
+  flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;
+  color:var(--muted);font-family:var(--mono);font-size:12px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;padding:14px 16px;cursor:pointer;white-space:nowrap;
+}
+.tab:hover{color:var(--bone)}
+.tab[aria-selected="true"]{color:var(--yellow);border-bottom-color:var(--yellow)}
+
+/* ---------- generic ---------- */
+main{padding-top:28px}
+.panel[hidden]{display:none}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+h2{font-family:var(--display);font-size:clamp(20px,4.4vw,27px);line-height:1.12;margin-bottom:8px}
+h3{font-family:var(--display);font-size:17px;margin-bottom:6px}
+p{margin-bottom:12px}
+.lede{color:var(--muted);margin-bottom:24px}
+.rule{height:1px;background:var(--line);margin:32px 0}
+
+/* ---------- today card ---------- */
+.cue{
+  background:var(--surface);border:2px solid var(--yellow);
+  padding:26px 22px;position:relative;
+}
+.cue::before{
+  content:'';position:absolute;inset:-2px;border:2px solid var(--yellow);
+  opacity:.25;transform:translate(6px,6px);pointer-events:none;z-index:-1;
+}
+.cue-num{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--yellow);text-transform:uppercase;margin-bottom:12px}
+.cue-title{font-family:var(--display);font-size:clamp(24px,5.6vw,34px);line-height:1.1;margin-bottom:14px}
+.cue-body{font-size:18px;margin-bottom:8px}
+.cue-why{color:var(--muted);font-size:15px;margin-bottom:20px}
+.cue-actions{display:flex;gap:10px;flex-wrap:wrap}
+.next-up{margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.next-up b{color:var(--bone);font-weight:600}
+
+/* ---------- buttons ---------- */
+button.act{
+  font-family:var(--body);font-size:16px;font-weight:700;cursor:pointer;
+  padding:14px 22px;border:2px solid var(--yellow);background:var(--yellow);color:var(--ink);
+}
+button.act:hover{background:#ffe34d;border-color:#ffe34d}
+button.ghost{background:none;color:var(--bone);border-color:var(--line)}
+button.ghost:hover{background:var(--surface-2);border-color:var(--muted)}
+button.copy{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  background:none;border:1px solid var(--gold);color:var(--gold);padding:8px 14px;cursor:pointer;
+}
+button.copy:hover{background:var(--gold);color:var(--ink)}
+button.copy.ok{background:var(--green);border-color:var(--green);color:#fff}
+
+/* ---------- steps ---------- */
+.phase{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+  border-top:1px solid var(--line);padding-top:14px;margin:26px 0 12px}
+.step{border:1px solid var(--line);background:var(--surface);margin-bottom:8px}
+.step.done{opacity:.5}
+.step-head{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;width:100%;
+  background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.step-head:hover{background:var(--surface-2)}
+.box{flex:0 0 24px;height:24px;margin-top:2px;border:2px solid var(--muted);
+  display:grid;place-items:center;font-size:14px;color:transparent}
+.step.done .box{background:var(--green);border-color:var(--green);color:#fff}
+.step-t{flex:1}
+.step-t b{display:block;font-weight:700}
+.step-t s{color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.step-body{padding:0 16px 16px 54px;border-top:1px solid var(--line);padding-top:14px;margin:0 0 0 0}
+.step-body[hidden]{display:none}
+.step-body p:last-child{margin-bottom:0}
+
+/* ---------- fields ---------- */
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.field input{width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--bone);
+  font-family:var(--body);font-size:17px;padding:12px 14px}
+.field input:focus{border-color:var(--yellow)}
+
+/* ---------- say-this ---------- */
+.line{border-left:3px solid var(--gold);background:var(--surface);padding:14px 16px;margin-bottom:10px}
+.line q{display:block;font-size:18px;quotes:'"' '"'}
+.line q::before,.line q::after{color:var(--gold)}
+.pill{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+ul.plain{list-style:none}
+ul.plain li{border-bottom:1px solid var(--line);padding:11px 0}
+ul.plain li:last-child{border-bottom:0}
+.dont li{border-left:3px solid var(--red);padding:11px 14px;background:var(--surface);margin-bottom:8px;border-bottom:0}
+.dont b{color:var(--red-lit)}
+
+/* ---------- show clock ---------- */
+.console{border:2px solid var(--line);background:var(--surface);padding:22px}
+.onair{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.live .dot{background:var(--red-lit);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.onair-txt{font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.live .onair-txt{color:var(--red-lit)}
+.clock{font-family:var(--mono);font-size:clamp(42px,12vw,68px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.seg{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.seg-now{font-family:var(--display);font-size:clamp(22px,5vw,30px);line-height:1.1;color:var(--yellow);margin-bottom:10px}
+.seg-do{font-size:17px;margin-bottom:14px}
+.seg-next{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.seg-next b{color:var(--bone);font-weight:600}
+.timeline{margin-top:22px}
+.tl{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tl:last-child{border-bottom:0}
+.tl time{font-family:var(--mono);font-size:13px;color:var(--muted);flex:0 0 46px}
+.tl.on{color:var(--yellow)}
+.tl.on time{color:var(--yellow)}
+.tl.past{opacity:.4}
+
+/* ---------- prompt block ---------- */
+.prompt{background:var(--surface-2);border:1px dashed var(--gold);padding:14px;margin:12px 0}
+.prompt pre{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;
+  color:var(--bone);margin-bottom:12px}
+.hint{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+.done-all{border:2px solid var(--green);background:var(--surface);padding:26px 22px;text-align:center}
+.done-all .big{font-family:var(--display);font-size:clamp(24px,6vw,34px);color:var(--green-lit);margin-bottom:10px}
+
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-decoration:underline}
+footer button:hover{color:var(--red-lit)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  body{font-size:16px}
+  .step-body{padding-left:16px}
+  .cue{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">CLEVER JEFF <span>LIVE</span></div>
+      <div class="tagline">Run sheet</div>
+    </div>
+    <div class="meter">
+      <div class="meter-top"><span>Setup progress</span><span id="pct">0 of 16</span></div>
+      <div class="bar"><i id="barfill"></i></div>
+    </div>
+    <nav role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="today">Today</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="setup">Setup</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="showday">Show day</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="saythis">Say this</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= TODAY ================= -->
+  <section class="panel" id="today">
+    <div class="eyebrow">One thing at a time</div>
+    <h2>What to do right now</h2>
+    <p class="lede">Do this one. Ignore everything else on this page until it's done.</p>
+    <div id="cue-slot"></div>
+  </section>
+
+  <!-- ================= SETUP ================= -->
+  <section class="panel" id="setup" hidden>
+    <div class="eyebrow">The whole list</div>
+    <h2>16 steps to episode 1</h2>
+    <p class="lede">Tap any step to open it. Tap the box to check it off.</p>
+
+    <div class="field">
+      <label for="f-name">Show name</label>
+      <input id="f-name" placeholder="Not picked yet" autocomplete="off">
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div class="field" style="flex:1 1 160px"><label for="f-day">Day</label>
+        <input id="f-day" placeholder="e.g. Thursday" autocomplete="off"></div>
+      <div class="field" style="flex:1 1 160px"><label for="f-time">Time</label>
+        <input id="f-time" placeholder="e.g. 7:00 PM" autocomplete="off"></div>
+    </div>
+
+    <div id="steps"></div>
+  </section>
+
+  <!-- ================= SHOW DAY ================= -->
+  <section class="panel" id="showday" hidden>
+    <div class="eyebrow">Show night</div>
+    <h2>Live clock</h2>
+    <p class="lede">Hit start the moment you go live. It tells you where you are and what to say.</p>
+
+    <div class="console" id="console">
+      <div class="onair" id="onair">
+        <span class="dot"></span><span class="onair-txt" id="onair-txt">Off air</span>
+      </div>
+      <div class="clock" id="clock">00:00</div>
+      <div class="seg">
+        <div class="seg-now" id="seg-now">Press start when you go live</div>
+        <div class="seg-do" id="seg-do">The clock will tell you what to do and when.</div>
+        <div class="seg-next" id="seg-next"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+        <button class="act" id="btn-start">Start show</button>
+        <button class="act ghost" id="btn-stop">Reset</button>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+
+    <div class="rule"></div>
+    <div class="eyebrow">Before you hit go live</div>
+    <h3 style="margin-bottom:14px">Pre-flight</h3>
+    <ul class="plain" id="preflight"></ul>
+  </section>
+
+  <!-- ================= SAY THIS ================= -->
+  <section class="panel" id="saythis" hidden>
+    <div class="eyebrow">Word for word</div>
+    <h2>The 5 lines</h2>
+    <p class="lede">Say these out loud, over and over, all show. Repeating yourself feels weird to you. It doesn't to them — most people just walked in.</p>
+    <div id="lines"></div>
+
+    <div class="rule"></div>
+    <div class="eyebrow">Every 10 minutes</div>
+    <h2>Pick one and say it</h2>
+    <p class="lede">Never say the same one twice in a row.</p>
+    <ul class="plain" id="asks"></ul>
+
+    <div class="rule"></div>
+    <div class="eyebrow">When someone tips</div>
+    <h2>The thank-you ritual</h2>
+    <p class="lede">Do this during a track, not between them.</p>
+    <ul class="plain" id="tips"></ul>
+
+    <div class="rule"></div>
+    <div class="eyebrow">Read out loud, pin in chat</div>
+    <h2>House rules</h2>
+    <ul class="plain" id="rules"></ul>
+
+    <div class="rule"></div>
+    <div class="eyebrow">Silence kills a stream</div>
+    <h2>If you get stuck</h2>
+    <p class="lede">Lost your thread? Track loading? Say one of these. Never go quiet.</p>
+    <ul class="plain" id="stuck"></ul>
+
+    <div class="rule"></div>
+    <div class="eyebrow">Do not</div>
+    <h2>Five ways to blow it</h2>
+    <ul class="plain dont" id="donts"></ul>
+
+    <div class="rule"></div>
+    <div class="eyebrow">Sign off</div>
+    <h2>The close</h2>
+    <div id="closing"></div>
+  </section>
+
+  <footer>
+    <span>Clever Jeff Live · Fatius Walker Productions</span>
+    <button id="reset">Clear my progress</button>
+  </footer>
+</main>
+
+<script>
+/* ---------------- safe storage ---------------- */
+const KEY='cjlive.v1';
+let mem={};
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)mem=JSON.parse(r);}catch(e){}
+  if(!mem.done)mem.done=[];
+  return mem;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem));}catch(e){}}
+load();
+
+/* ---------------- content ---------------- */
+const STEPS=[
+ {p:'Decide',t:'Pick the show name',
+  b:'Write down what the show is called. Anything. You can change it later.',
+  w:"Without a name you can't say line 1, and you can't tell people what to come back to.",
+  prompt:"I'm an independent hip-hop and soul artist from Oakland called Clever Jeff. I'm starting a weekly live stream where I play my own catalog and tell the stories behind the songs. Give me 15 possible show names. Mix of: short and punchy, radio-station style, and one or two that sound like a mixtape title. No puns on my name."},
+
+ {p:'Decide',t:'Pick the day and time',
+  b:'Same day, same time, every week. Write it in the boxes at the top of the Setup tab.',
+  w:'A show people can plan around beats a show that appears at random. Same slot every week is the whole game.'},
+
+ {p:'Gear',t:'Find a mic',
+  b:'Grab any mic you already own and plug it into your interface. A vocal mic from the studio is perfect.',
+  w:"The Mac Studio has no built-in microphone and no mic jack. If you skip this, the stream uses the webcam mic and you'll sound thin."},
+
+ {p:'Gear',t:'Plug in the USB camera',
+  b:'Plug it in. Point it at your face. Check the room light is in front of you, not behind you.',
+  w:'Backlight turns you into a silhouette. One lamp in front fixes it.'},
+
+ {p:'Gear',t:'Download OBS',
+  b:'Go to obsproject.com and download OBS Studio for Mac. Install it. Open it once, then close it.',
+  w:"OBS is the thing that sends your video and audio to YouTube. It's free."},
+
+ {p:'Build',t:'Add your camera to OBS',
+  b:'In OBS, under Sources, click +, choose Video Capture Device, pick your USB camera, click OK.',
+  w:'This is the picture people see.'},
+
+ {p:'Build',t:'Add your music to OBS',
+  b:'Sources, click +, choose macOS Audio Capture. This grabs the music straight off the computer.',
+  w:"This is the most important step on the page. It sends your music digitally instead of through a mic, so it sounds like the record instead of like a phone in a room."},
+
+ {p:'Build',t:'Add your mic to OBS',
+  b:'Sources, click +, choose Audio Input Capture, pick your mic.',
+  w:'Now your voice and your music are two separate channels you can balance.'},
+
+ {p:'Build',t:'Set your levels',
+  b:'In the Audio Mixer at the bottom of OBS, pull the music down until you can talk over it without raising your voice.',
+  w:"If the music is too loud you'll shout for an hour and people will leave."},
+
+ {p:'Build',t:'Connect OBS to YouTube',
+  b:'OBS menu, Settings, Stream. Pick YouTube. Click Connect Account and log in.',
+  w:'This links the two so you can go live with one button.'},
+
+ {p:'Test',t:'Run a 10-minute private test',
+  b:'Set the stream to Private on YouTube. Go live. Talk. Play two tracks. Stop.',
+  w:'Nobody sees it. This is where you find the problem, not on show night.'},
+
+ {p:'Test',t:'Watch it back on headphones',
+  b:'Play the test recording. Listen for: is your voice louder than the music? Does the music sound clean?',
+  w:'Headphones catch things speakers hide. Fix what you hear, then move on.'},
+
+ {p:'Prep',t:'Pick 9 to 12 tracks',
+  b:'Write the list in order. Three blocks of three. Your catalog only.',
+  w:"Deciding live is where you freeze. Decide now, so on the night you just read the list.",
+  prompt:"Help me order a setlist for a 60-minute live stream. I'll paste my track titles below. Split them into 3 blocks of 3-4 songs. Block 1 should open strong and set the tone, block 2 is the deeper cuts, block 3 closes big. For each track give me one sentence I could say about it on air. Here are my tracks:"},
+
+ {p:'Prep',t:'Pick one story',
+  b:'One story to tell in the middle of the show. A session, a show, a piece of gear, how a track got made.',
+  w:'The story is what makes it a show and not a playlist. One is enough. Pick it now so you are not searching your memory on air.',
+  prompt:"I'm an independent artist who's been making music for 30 years, including early work connected to Quincy Jones's Qwest Records. I need to tell one 5-minute story on my live stream tonight. Ask me 5 questions to help me find a good one, then help me shape my answer into a story with a clear beginning, middle and end."},
+
+ {p:'Prep',t:'Put the Bandcamp link in the description',
+  b:'Paste it in the stream description before you go live.',
+  w:"People buy in the moment or not at all. If they have to go looking, they don't."},
+
+ {p:'Prep',t:'Post to Facebook 30 minutes before',
+  b:'Post that you are going live in 30 minutes with the direct link to the YouTube stream.',
+  w:"Facebook is where your people already are. YouTube is where the show lives. This is the bridge between the two."}
+];
+
+const RUNSHOW=[
+ {m:0,  t:'Pre-roll',        d:'Music playing, camera on. Barely talk. Say "we start in five minutes" once or twice. Let the room fill up.'},
+ {m:5,  t:'Cold open',       d:'Say line 1, then line 2. Then say in one sentence what is coming tonight.'},
+ {m:7,  t:'Read the rules',  d:'Read the house rules out loud. Pin them in the chat.'},
+ {m:8,  t:'Block 1 — 3 tracks', d:'Play three. Talk over the start and end of each one: what it is, what album, one thing about making it.'},
+ {m:20, t:'Re-introduce',    d:'Say line 2 again, then line 3. New people just walked in.'},
+ {m:22, t:'Your story',      d:'Five minutes. The one story you picked. Then go back to music.'},
+ {m:27, t:'Block 2 — 3 tracks', d:'Play three more. Start asking chat for requests.'},
+ {m:40, t:'Re-introduce',    d:'Line 2, then line 4. Read out every name in the chat you can see.'},
+ {m:42, t:'Block 3 — requests', d:'Play what chat asked for. Say who asked for it when you play it.'},
+ {m:55, t:'Close',           d:'Read the sign-off. Say the day and time you are back. Say it twice.'},
+ {m:60, t:'End',             d:'Stop the stream. You did it.'}
+];
+
+const PRE=['Tracklist written and in order','Tonight\'s story picked','Bandcamp link in the description','Rules copied, ready to pin','Phone on Do Not Disturb','Water within reach','Posted to Facebook 30 minutes ago'];
+
+const ASKS=['Hit that like button — takes one second.','Share this with one person who\'d like this sound.','Where\'s everybody watching from? Drop your city.','What should I play next? Name it in the chat.','Type FIRE if this one\'s hitting.','Subscribe so you get pinged when I go live.','Tell me one album that changed how you hear music.'];
+
+const TIPS=['Say their name out loud. Slowly. Twice.','Say the amount.','Read their message if they left one.','Then give the whole room a job: "Let\'s get 100 Marcuses in the chat." or "Everybody drop a fire for Marcus."','Never rush it. Never thank people silently in a batch.'];
+
+const RULES=['Be cool. Disrespect gets you removed, no warning.','No slurs, no harassment. Instant removal.','Requests come from my catalog. Name the track.','No promoting your own stuff in my chat.','Ask me anything about the music. That\'s what this is for.'];
+
+const STUCK=['"While that loads — " then read a comment out of the chat.','"Somebody asked me the other day..."','"This next one, the story behind it is..."','"Shout out to everybody who just walked in."'];
+
+const DONTS=[
+ ['Play music you don\'t own.','Your catalog only. Other artists\' songs — even indie ones — get the stream muted, the replay deleted, or a strike on the channel. Playing someone else\'s track needs their written permission first.'],
+ ['Mention the Jazz Hop Soul reissue.','Not yet. Not on air, not in the chat.'],
+ ['Apologize for how many people are watching.','Ever. Twelve people in a room is twelve people who chose to be there.'],
+ ['Argue with a troll.','Remove them. Keep talking. Three seconds. Arguing with one person costs you everybody else.'],
+ ['End without saying when you\'re back.','This is the one that turns a stream into a show.']
+];
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isDone=i=>mem.done.includes(i);
+const NAME=()=>mem.name||'[SHOW NAME]';
+const DAY=()=>mem.day||'[DAY]';
+const TIME=()=>mem.time||'[TIME]';
+
+function copyBtn(text,label){
+  return '<button class="copy" data-copy="'+esc(text)+'">'+(label||'Copy')+'</button>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const txt=b.getAttribute('data-copy');
+  const done=()=>{const o=b.textContent;b.textContent='Copied';b.classList.add('ok');
+    setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback)}
+  else fallback();
+  function fallback(){
+    const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(err){}
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------------- render: progress + today ---------------- */
+function renderMeter(){
+  const n=mem.done.length,tot=STEPS.length;
+  $('#pct').textContent=n+' of '+tot;
+  $('#barfill').style.width=(n/tot*100)+'%';
+}
+
+function promptBlock(p){
+  return '<div class="prompt"><div class="hint">Stuck? Copy this into Claude or ChatGPT</div>'+
+    '<pre>'+esc(p)+'</pre>'+copyBtn(p,'Copy prompt')+'</div>';
+}
+
+function renderToday(){
+  const i=STEPS.findIndex((_,ix)=>!isDone(ix));
+  const slot=$('#cue-slot');
+  if(i===-1){
+    slot.innerHTML='<div class="done-all"><div class="big">Setup is done.</div>'+
+      '<p>Everything is ready. Go to the Show day tab, run the pre-flight, and go live.</p>'+
+      '<button class="act" data-goto="showday">Open show day</button></div>';
+    return;
+  }
+  const s=STEPS[i];
+  slot.innerHTML=
+    '<div class="cue">'+
+      '<div class="cue-num">Step '+String(i+1).padStart(2,'0')+' of 16 &nbsp;·&nbsp; '+esc(s.p)+'</div>'+
+      '<div class="cue-title">'+esc(s.t)+'</div>'+
+      '<div class="cue-body">'+esc(s.b)+'</div>'+
+      '<div class="cue-why">'+esc(s.w)+'</div>'+
+      (s.prompt?promptBlock(s.prompt):'')+
+      '<div class="cue-actions">'+
+        '<button class="act" data-done="'+i+'">Mark this done</button>'+
+        '<button class="act ghost" data-goto="setup">See all steps</button>'+
+      '</div>'+
+      (STEPS[i+1]?'<div class="next-up">Up next · <b>'+esc(STEPS[i+1].t)+'</b></div>':'')+
+    '</div>';
+}
+
+/* ---------------- render: steps ---------------- */
+function renderSteps(){
+  let html='',phase='';
+  STEPS.forEach((s,i)=>{
+    if(s.p!==phase){phase=s.p;html+='<div class="phase">'+esc(phase)+'</div>'}
+    html+='<div class="step'+(isDone(i)?' done':'')+'" id="st'+i+'">'+
+      '<button class="step-head" data-toggle="'+i+'" aria-expanded="false">'+
+        '<span class="box" data-check="'+i+'">&#10003;</span>'+
+        '<span class="step-t"><s>Step '+String(i+1).padStart(2,'0')+'</s><b>'+esc(s.t)+'</b></span>'+
+      '</button>'+
+      '<div class="step-body" hidden>'+
+        '<p>'+esc(s.b)+'</p>'+
+        '<p style="color:var(--muted);font-size:15px">'+esc(s.w)+'</p>'+
+        (s.prompt?promptBlock(s.prompt):'')+
+        '<button class="act" data-done="'+i+'" style="margin-top:4px">'+(isDone(i)?'Mark not done':'Mark this done')+'</button>'+
+      '</div></div>';
+  });
+  $('#steps').innerHTML=html;
+}
+
+/* ---------------- render: say this ---------------- */
+function renderSay(){
+  const L=[
+   ['Line 1 — open with this','Welcome in. This is '+NAME()+', episode 1.'],
+   ['Line 2 — say this every 10 minutes','If you\'re new here — I\'m Clever Jeff. Oakland. Been making music independently for 30 years. I go live '+DAY()+' at '+TIME()+' and play my catalog, tell the stories behind it, and take requests from chat.'],
+   ['Line 3 — the ask','Drop a like and share this with one person. That\'s all it takes to help the stream.'],
+   ['Line 4 — requests','Requests go in the chat. Name the track.'],
+   ['Line 5 — the sale','Everything I play tonight is on Bandcamp — link in the description.']
+  ];
+  $('#lines').innerHTML=L.map(([p,t])=>
+    '<div class="line"><span class="pill">'+esc(p)+'</span><q>'+esc(t)+'</q>'+
+    '<div style="margin-top:10px">'+copyBtn(t)+'</div></div>').join('');
+
+  $('#asks').innerHTML=ASKS.map(a=>'<li>'+esc(a)+'</li>').join('');
+  $('#tips').innerHTML=TIPS.map((t,i)=>'<li><b style="color:var(--gold)">'+(i+1)+'.</b> '+esc(t)+'</li>').join('');
+  $('#rules').innerHTML=RULES.map((r,i)=>'<li><b style="color:var(--gold)">'+(i+1)+'.</b> '+esc(r)+'</li>').join('')+
+    '<li style="padding-top:14px">'+copyBtn(RULES.map((r,i)=>(i+1)+'. '+r).join('\n'),'Copy all rules to pin')+'</li>';
+  $('#stuck').innerHTML=STUCK.map(s=>'<li>'+esc(s)+'</li>').join('');
+  $('#donts').innerHTML=DONTS.map(([h,b])=>'<li><b>'+esc(h)+'</b><br>'+esc(b)+'</li>').join('');
+
+  const close='That\'s the show. Episode 1. I\'m back '+DAY()+' at '+TIME()+
+    ' — subscribe so you know when I\'m on. Everything I played tonight is on Bandcamp, link in the description. Appreciate every one of you. Peace.';
+  $('#closing').innerHTML='<div class="line"><span class="pill">Read it word for word</span><q>'+esc(close)+'</q>'+
+    '<div style="margin-top:10px">'+copyBtn(close)+'</div></div>';
+}
+
+/* ---------------- render: show day ---------------- */
+function renderPre(){
+  $('#preflight').innerHTML=PRE.map(p=>'<li>'+esc(p)+'</li>').join('');
+}
+function renderTimeline(cur){
+  $('#timeline').innerHTML=RUNSHOW.map((r,i)=>{
+    const cls=cur===i?'on':(cur>i?'past':'');
+    return '<div class="tl '+cls+'"><time>'+String(r.m).padStart(2,'0')+':00</time><span>'+esc(r.t)+'</span></div>';
+  }).join('');
+}
+
+let t0=null,tick=null;
+function segAt(min){let idx=0;RUNSHOW.forEach((r,i)=>{if(min>=r.m)idx=i});return idx}
+function paint(){
+  const el=Math.floor((Date.now()-t0)/1000);
+  const mm=String(Math.floor(el/60)).padStart(2,'0'),ss=String(el%60).padStart(2,'0');
+  $('#clock').textContent=mm+':'+ss;
+  const i=segAt(el/60),r=RUNSHOW[i],nx=RUNSHOW[i+1];
+  $('#seg-now').textContent=r.t;
+  $('#seg-do').textContent=r.d;
+  $('#seg-next').innerHTML=nx?('Next at '+String(nx.m).padStart(2,'0')+':00 · <b>'+esc(nx.t)+'</b>'):'Last segment';
+  renderTimeline(i);
+}
+$('#btn-start').addEventListener('click',()=>{
+  t0=Date.now();$('#console').classList.add('live');$('#onair-txt').textContent='On air';
+  clearInterval(tick);paint();tick=setInterval(paint,1000);
+});
+$('#btn-stop').addEventListener('click',()=>{
+  clearInterval(tick);tick=null;t0=null;
+  $('#console').classList.remove('live');$('#onair-txt').textContent='Off air';
+  $('#clock').textContent='00:00';
+  $('#seg-now').textContent='Press start when you go live';
+  $('#seg-do').textContent='The clock will tell you what to do and when.';
+  $('#seg-next').textContent='';renderTimeline(-1);
+});
+
+/* ---------------- events ---------------- */
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-done]');
+  if(d){
+    const i=+d.getAttribute('data-done');
+    const at=mem.done.indexOf(i);
+    if(at>-1)mem.done.splice(at,1);else mem.done.push(i);
+    save();renderMeter();renderToday();renderSteps();return;
+  }
+  const g=e.target.closest('[data-goto]');
+  if(g){go(g.getAttribute('data-goto'));return;}
+  const t=e.target.closest('[data-toggle]');
+  if(t){
+    const body=t.parentElement.querySelector('.step-body');
+    const open=!body.hidden;body.hidden=open;t.setAttribute('aria-expanded',String(!open));
+  }
+});
+
+function go(id){
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+
+['name','day','time'].forEach(k=>{
+  const el=$('#f-'+k);
+  el.value=mem[k]||'';
+  el.addEventListener('input',()=>{mem[k]=el.value.trim();save();renderSay()});
+});
+
+$('#reset').addEventListener('click',()=>{
+  if(!confirm('Clear all your checkmarks and start over?'))return;
+  mem={done:[]};save();
+  ['name','day','time'].forEach(k=>$('#f-'+k).value='');
+  renderMeter();renderToday();renderSteps();renderSay();
+});
+
+/* ---------------- init ---------------- */
+renderMeter();renderToday();renderSteps();renderSay();renderPre();renderTimeline(-1);
+</script>
+</body>
+</html>
